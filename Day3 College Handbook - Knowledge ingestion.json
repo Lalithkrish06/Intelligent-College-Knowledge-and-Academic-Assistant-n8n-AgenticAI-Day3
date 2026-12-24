@@ -1,0 +1,154 @@
+{
+  "name": "Day3 College Handbook - Knowledge ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "College PDF",
+        "formDescription": "Student",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "input_pdf",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "13b85ba2-fb32-4335-b5f1-a82685a4443d",
+      "name": "On form submission",
+      "webhookId": "19bb75cf-887b-434a-bd57-7278d935f57b"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cc5d2f16-2ab4-4570-b7c5-6e280c2ffbe4",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        208
+      ],
+      "id": "28e06cf9-ed70-4f77-88cf-0b853104c1c7",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "zBUkcbNFtsjIiVqI",
+          "name": "Google Gemini(PaLM) Api account 12"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        352
+      ],
+      "id": "93b3cfac-f5a4-409f-bb26-b49ea170eb3a",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=input_pdf",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "17229adb-cc27-4c6a-aea8-98157df57561",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e814bbfa-6a9e-4ac2-910a-1a56b1712808",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f9337492051bdff649b5b3dadb5b98a32369fd49f90cefdf382d5b95b6eb9a5"
+  },
+  "nodeGroups": [],
+  "id": "u9GUYVGb7OGUYbCf",
+  "tags": []
+}
